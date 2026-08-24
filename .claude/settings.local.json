@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p /c/Taslim/kerja/code/playwright-pos-karunia/src/auth /c/Taslim/kerja/code/playwright-pos-karunia/src/pages /c/Taslim/kerja/code/playwright-pos-karunia/src/guides /c/Taslim/kerja/code/playwright-pos-karunia/src/utils /c/Taslim/kerja/code/playwright-pos-karunia/scripts /c/Taslim/kerja/code/playwright-pos-karunia/tests /c/Taslim/kerja/code/playwright-pos-karunia/output/screenshots /c/Taslim/kerja/code/playwright-pos-karunia/playwright/.auth *)",
+      "Bash(npx tsc *)",
+      "Bash(npx ts-node *)"
+    ],
+    "additionalDirectories": [
+      "C:\\Taslim\\kerja\\code\\playwright-pos-karunia\\src"
+    ]
+  }
+}

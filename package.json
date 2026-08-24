@@ -1,0 +1,24 @@
+{
+  "name": "playwright-user-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright-based auto user guide generator for the loyalty/POS console",
+  "scripts": {
+    "generate": "ts-node scripts/generate-guide.ts",
+    "generate:single": "ts-node scripts/generate-guide.ts",
+    "scenario": "ts-node scripts/run-scenario.ts",
+    "discover": "ts-node scripts/discover-pages.ts",
+    "serve": "http-server output -p 8080 -o",
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.47.0",
+    "@types/node": "^20.14.0",
+    "dotenv": "^16.4.5",
+    "http-server": "^14.1.1",
+    "marked": "^13.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.0"
+  }
+}
