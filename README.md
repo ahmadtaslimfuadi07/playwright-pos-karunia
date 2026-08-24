@@ -1,10 +1,15 @@
 # Playwright User Guide Generator
 
 Proyek Playwright standalone untuk menghasilkan user guide otomatis (Markdown
-+ HTML) dari aplikasi loyalty/POS console (Next.js) yang berjalan di
-`http://localhost:5011`. Playwright login ke aplikasi, mengunjungi setiap
-halaman/modul, mengambil screenshot full-page, lalu merangkumnya menjadi
-dokumentasi.
++ HTML) dari aplikasi loyalty/POS console (Next.js) Esteh Karunia. Playwright
+login ke aplikasi, mengunjungi setiap halaman/modul, mengambil screenshot
+full-page, lalu merangkumnya menjadi dokumentasi.
+
+Target aplikasi diatur lewat `APP_URL` di `.env` — bisa berupa dev server
+lokal (`http://localhost:5011`) atau URL yang sudah online (mis.
+`https://v2fepos.rencanacerdas.com`, yang dipakai saat ini). Proyek ini tidak
+menjalankan aplikasinya sendiri; pastikan `APP_URL` sudah bisa diakses
+(dibuka manual di browser) sebelum menjalankan script apa pun di sini.
 
 ## Struktur Proyek
 
@@ -18,7 +23,10 @@ playwright-user-guide/
 │   ├── auth/users.ts          # Daftar 4 role (super admin, admin ladang bintaro, dst)
 │   ├── pages/pageMap.ts       # Mapping semua route -> nama modul
 │   ├── guides/captureGuide.ts # Logic screenshot + generate markdown
-│   └── utils/htmlGenerator.ts # Konversi markdown ke HTML dengan styling
+│   ├── utils/htmlGenerator.ts # Konversi markdown ke HTML dengan styling (guide per-halaman & discovery)
+│   ├── discovery/
+│   │   ├── inspectPage.ts       # Scan button/input + selector hint per halaman
+│   │   └── inventoryReport.ts   # Generate page-inventory.md/.html
 │   └── scenarios/
 │       ├── types.ts           # Tipe Scenario / ScenarioStep / ScenarioAction
 │       ├── runner.ts          # Eksekusi skenario, ganti-ganti user antar langkah
@@ -96,15 +104,13 @@ halaman yang di-redirect ke `/signin` untuk role itu otomatis ditandai
    ADMIN_PRODUKSI_BINTARO_PASSWORD=
    ```
 
-3. Pastikan aplikasi target sudah berjalan (di folder proyek aplikasi
-   Next.js-nya, biasanya `FE-Esteh-Loyalti`):
+   `APP_URL` boleh diisi URL apa saja selama bisa diakses dari komputer ini —
+   dev server lokal (`http://localhost:5011`, jalankan `npm run dev` di folder
+   proyek Next.js-nya) atau URL yang sudah online/staging (mis.
+   `https://v2fepos.rencanacerdas.com`).
 
-   ```bash
-   npm run dev
-   ```
-
-   Pastikan aplikasi bisa diakses di `http://localhost:5011` (atau sesuai
-   `APP_URL` di `.env`).
+3. Pastikan `APP_URL` bisa dibuka manual di browser dan kamu punya kredensial
+   login yang valid untuk minimal satu role di atas.
 
 ## Cara Pakai
 
@@ -326,10 +332,16 @@ Edit `src/pages/pageMap.ts` dan tambahkan/objek `PageConfig` baru:
 
 ## Troubleshooting
 
-- **Login gagal / timeout menunggu redirect**: cek selector input email &
-  password di `src/auth/login.ts` — sesuaikan dengan markup form login
-  aplikasi jika berbeda dari default (`input[type="email"]`,
-  `input[type="password"]`).
+- **Login gagal / timeout menunggu redirect**: `src/auth/login.ts` sudah
+  disesuaikan untuk form login aplikasi ini — field email-nya Material-UI
+  `<input type="text">` tanpa `name`/`id`, jadi dicari lewat elemen
+  `.MuiFormControl-root` yang mengandung teks label "Email". Kalau aplikasi
+  di-redesign dan form login berubah drastis (bukan cuma ganti warna/layout),
+  cek lagi selector `emailInput`/`passwordInput`/`submitButton` di file itu.
+- **Selector di skenario tidak ketemu setelah UI berubah**: jalankan ulang
+  `npm run discover` untuk halaman terkait, field yang di-generate React
+  (`id` berbentuk `:r0:`, dst.) memang bisa berubah antar reload — pakai
+  `name`/`placeholder` di `page-inventory.md` kalau tersedia, itu lebih stabil.
 - **Screenshot gagal**: `capturePageGuide` sudah melakukan retry otomatis
   hingga 3x sebelum menandai halaman sebagai gagal di-screenshot.
 - **Halaman selalu ter-skip**: kemungkinan akun role tersebut memang tidak
